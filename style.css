@@ -1,0 +1,236 @@
+/* つづく（TuZuQ）。部品（見出しの行・カード・チップ・入力欄・ボタン・開閉・トースト）は Q キット
+ * （https://katsuan.github.io/oqrn/shared/ui.css）。ここには、つづくの色と字、つづくにしかない見た目だけを置く */
+:root {
+  --ls-accent: #2f80d8;
+  --ls-accent-strong: #2369b5;
+  --ls-accent-soft: #e2efff;
+  --ls-accent-ink: #1b5fa8;
+  --ls-bg: #eef5fd;
+  --ls-surface-sub: #f5f9fe;
+  --ls-text: #1f2d3d;
+  --ls-subtext: #566578;
+  --ls-line: #d6e4f3;
+  --ls-line-strong: #bcd3ec;
+  --ls-shadow: 0 10px 28px rgba(30, 80, 140, 0.1);
+  --ls-font: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+
+  --auto: #ec8a16; /* しょくじの黄色（自動の○） */
+}
+
+/* 背景は平らな1色（--ls-bg。html・body に塗るのは Q キット） */
+body { -webkit-font-smoothing: antialiased; }
+.ls-page { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+.lead { margin-top: -8px; }
+.small { font-size: 12px; }
+
+.today-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.progress { color: var(--ls-subtext); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.progress b { color: var(--ls-text); font-size: 20px; }
+
+/* 習慣 1つ：上の行（しるし・名前・続いた日数・きょうの○）と、下の行（この1週間の○） */
+.habit-list { display: grid; gap: 8px; }
+.habit { display: grid; gap: 8px; padding: 8px 8px 8px 16px; border: 1.5px solid var(--ls-line); border-radius: 16px; background: var(--ls-surface); transition: border-color 0.2s, background 0.2s; }
+.habit.is-done { border-color: var(--ls-line-strong); background: var(--ls-surface-sub); }
+.habit-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; }
+.habit-emoji { font-size: 24px; line-height: 1; }
+.habit-name { display: grid; min-width: 0; }
+.habit-name b { overflow: hidden; font-size: 16px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.auto-tag { justify-self: start; padding: 0 8px; border-radius: 999px; background: #fff0d6; color: #b35f00; font-size: 11px; font-weight: 700; white-space: nowrap; }
+/* 押すとつないだツールが開くピル。見た目は小さいまま、押せる広さは上下に広げる（C3） */
+.auto-tag.is-link { position: relative; text-decoration: none; cursor: pointer; }
+.auto-tag.is-link::after { content: ""; position: absolute; inset: -12px -6px; }
+.auto-tag.is-link:active { filter: brightness(0.95); }
+.habit-streak { color: var(--ls-text); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.habit-streak.is-zero { color: var(--ls-subtext); font-size: 12px; font-weight: 700; }
+/* くらぶボットで記録した、きょうの合計（時間・距離・充電の％など） */
+.habit-value { color: var(--ls-subtext); font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+/* 「やった」の小さな動き（きょうの丸を押したとき） */
+.is-pop i { animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.6, 1); }
+@keyframes pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
+
+/* この1週間：曜日と小さな○ */
+/* いちばん右が「きょう」。きょうの列だけ少し広く、丸も大きく（押すのはここ1か所） */
+/* 曜日の行と丸の行をそろえる（subgrid）：曜日と「きょう」は同じ高さ、丸はまん中。下にそろえると、小さい丸の列の上に大きなすき間ができた */
+.dots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 1.6fr); grid-template-rows: auto auto; align-items: end; column-gap: 4px; row-gap: 4px; }
+.dot { display: grid; grid-row: span 2; grid-template-rows: subgrid; justify-items: center; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: none; color: var(--ls-subtext); font-size: 11px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dot i { display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--ls-line-strong); border-radius: 50%; color: #fff; }
+.dot.is-on i { border-color: var(--ls-accent); background: var(--ls-accent); }
+.dot.is-auto i { border-color: var(--auto); background: var(--auto); }
+.dot.is-today span { color: var(--ls-text); font-size: 12px; font-weight: 700; }
+.dot.is-today i { width: 44px; height: 44px; border: 2px solid var(--ls-accent); }
+/* できた日のしるし：Q キットの線アイコン（check）を白で */
+.dot.is-today.is-on i::before, .dot.is-today.is-auto i::before { content: ""; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--ls-i-check) center / contain no-repeat; mask: var(--ls-i-check) center / contain no-repeat; }
+/* 最初だけの「押してね」：きょうの丸のそばに指 */
+.tap-hint { position: absolute; right: -2px; bottom: -10px; font-size: 24px; pointer-events: none; animation: tap-hint 1.6s ease-in-out infinite; }
+@keyframes tap-hint { 0%, 100% { transform: translate(6px, 8px); opacity: 0.85; } 45% { transform: translate(0, 0) scale(0.92); opacity: 1; } 55% { transform: translate(0, 0) scale(0.92); } }
+.dot:has(.tap-hint) i { animation: tap-ring 1.6s ease-in-out infinite; }
+@keyframes tap-ring { 0%, 40%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px var(--ls-accent-soft); } }
+@media (prefers-reduced-motion: reduce) { .tap-hint, .dot:has(.tap-hint) i, .is-pop i { animation: none; } }
+.dot:disabled { cursor: default; }
+.start-ideas { justify-content: start; }
+/* 習慣がないとき・しぼりこんで空のとき：文は左そろえ（Q キットの ls-empty は中央なので、つづくでは左に） */
+.habit-list .ls-empty, .cal-stats .ls-empty { justify-items: start; padding: 16px 0; text-align: left; }
+
+.send-area { display: grid; gap: 8px; }
+
+/* 習慣をふやす・直す */
+/* しるしの選択肢（Q キットの ls-picker の中）：絵文字は6列×3段、カスタムはその下に横いっぱい */
+.emoji-items { display: contents; }
+.emoji-custom { grid-column: 1 / -1; margin-top: 4px; }
+.emoji-custom::placeholder { font-size: 13px; }
+/* 選ぶ欄（select）の下向きの印：Q キットの --ls-i-down と同じ形の線（色は --ls-subtext と同じ。暗いときは下の @media で） */
+select.ls-input, .today-sort select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%236b6a63%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E"); background-size: 16px 16px; background-repeat: no-repeat; }
+select.ls-input { background-position: calc(100% - 12px) 50%; padding-right: 32px; }
+.form-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.manage-list { display: grid; gap: 8px; }
+.manage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px; padding: 4px; border: 1.5px solid var(--ls-line); border-radius: 12px; }
+.manage .grip { display: grid; place-items: center; width: 28px; min-height: 40px; color: var(--ls-subtext); font-size: 18px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.manage.is-dragging { position: relative; z-index: 1; border-color: var(--ls-text); background: var(--ls-surface-sub); }
+.manage.is-dragging .grip { cursor: grabbing; }
+.manage.is-editing { border-color: var(--ls-text); background: var(--ls-surface-sub); }
+.manage .name { overflow: hidden; padding: 6px 0; border: 0; background: none; color: inherit; font-size: 15px; font-weight: 700; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.manage .name small { color: var(--ls-subtext); font-size: 11px; }
+/* 見た目は 34px の丸のまま、押せる広さは 44px に（C3） */
+.mini { position: relative; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: var(--ls-subtext); font-size: 15px; cursor: pointer; }
+.mini::after { content: ""; position: absolute; inset: -5px; }
+.mini:disabled { opacity: 0.3; cursor: default; }
+.mini .ls-icon { width: 20px; height: 20px; vertical-align: middle; }
+.mini .ls-icon.is-up { transform: rotate(180deg); } /* 上へ：キットに上向きがないので、下向きをまわす */
+.edit-hint { margin: 0; color: var(--ls-subtext); font-size: 12px; }
+.sub-title { margin: 8px 0 0; padding-top: 16px; border-top: 1px solid var(--ls-line); font-size: 14px; font-weight: 700; }
+.sub-title:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* カレンダー */
+.cal-nav { display: grid; grid-template-columns: auto 1fr auto; align-items: center; text-align: center; font-size: 16px; }
+.cal-week, .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.cal-week span { color: var(--ls-subtext); font-size: 11px; font-weight: 700; }
+.cal-week .is-sun { color: #d9534f; }
+.cal-week .is-sat { color: var(--ls-accent-ink); }
+.week-start { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cell { aspect-ratio: 1; display: grid; place-items: center; min-width: 0; padding: 0; border: 1.5px solid transparent; border-radius: 50%; background: none; color: var(--ls-text); font-size: 14px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cell.is-blank { pointer-events: none; }
+.cell.is-on { background: var(--ls-accent); color: #fff; }
+.cell.is-auto { background: var(--auto); color: #fff; }
+.cell.is-today { border-color: var(--ls-accent); }
+/* 「すべて」：できた習慣の数で濃さを変える（4＝全部） */
+.cell.lv-1 { background: color-mix(in srgb, var(--ls-accent) 22%, transparent); }
+.cell.lv-2 { background: color-mix(in srgb, var(--ls-accent) 45%, transparent); }
+.cell.lv-3 { background: color-mix(in srgb, var(--ls-accent) 70%, transparent); color: #fff; }
+.cell.lv-4 { background: var(--ls-accent); color: #fff; }
+.cell:disabled:not(.is-auto) { color: var(--ls-line-strong); cursor: default; }
+.cal-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cal-stats > div { display: grid; justify-items: start; gap: 4px; padding: 8px; border-radius: 8px; background: var(--ls-surface-sub); }
+.cal-stats .ls-empty { grid-column: 1 / -1; }
+.cal-stats span, .cal-stats em { color: var(--ls-subtext); font-size: 11px; font-style: normal; font-weight: 700; }
+.cal-stats b { color: var(--ls-text); font-size: 20px; font-weight: 700; }
+.cal-stats b small { font-size: 12px; }
+
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+/* 文字だけのボタン（「すべて消す」など）：見た目はそのまま、押せる所を上下に広げる（44px めやす） */
+.link { position: relative; justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--ls-subtext); font-size: 13px; text-decoration: underline; cursor: pointer; }
+.link::after { content: ""; position: absolute; inset: -6px -4px; }
+.link.danger { color: var(--ls-danger); }
+.status { min-height: 1.2em; margin: 0; color: var(--ls-text); font-size: 14px; font-weight: 700; }
+.status:empty { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  :root[data-ls-dark="auto"] { --ls-accent-ink: #8cc0ff; }
+  :root[data-ls-dark="auto"] .auto-tag { background: rgba(236, 138, 22, 0.2); color: #ffc070; }
+  :root[data-ls-dark="auto"] select.ls-input, :root[data-ls-dark="auto"] .today-sort select { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23a9a7b2%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E"); }
+}
+
+/* カレンダーでお知らせ */
+.remind-time { max-width: 180px; }
+.remind-row { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 8px 8px 16px; }
+.remind-row .name { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.remind-row .ls-chip { text-decoration: none; }
+
+/* カレンダーの予定から開いたとき（?h=）、その習慣を少し光らせる */
+.habit.is-focus { border-color: var(--ls-accent); box-shadow: 0 0 0 4px var(--ls-accent-soft); animation: habit-focus 0.9s ease-in-out 2; }
+@keyframes habit-focus { 50% { box-shadow: 0 0 0 8px var(--ls-accent-soft); } }
+@media (prefers-reduced-motion: reduce) { .habit.is-focus { animation: none; } }
+
+/* ---- LINE で使う：4コマ（LINE の画面に似せた絵。暗い表示でも明るいまま） ---- */
+.line-guide { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 72%); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 8px; -webkit-overflow-scrolling: touch; }
+.lg-panel { margin: 0; scroll-snap-align: start; display: grid; gap: 8px; align-content: start; }
+.lg-panel figcaption { color: var(--ls-subtext); font-size: 13px; line-height: 1.5; }
+.lg-panel figcaption b { display: block; color: var(--ls-text); font-size: 14px; }
+.lg-phone { overflow: hidden; height: 230px; border: 2px solid #c9d2df; border-radius: 22px; background: #fff; color: #1b2540; font-size: 12px; line-height: 1.45; }
+.lg-top { padding: 8px 12px; background: #fff; border-bottom: 1px solid #e3e8f1; font-weight: 700; font-size: 12px; }
+.lg-talk { position: relative; display: grid; gap: 8px; align-content: start; height: 100%; padding: 10px; background: #8cabd9; }
+.lg-msg { justify-self: start; max-width: 88%; padding: 8px 10px; border-radius: 14px; background: #fff; }
+.lg-msg.is-me { justify-self: end; background: #8de055; }
+.lg-tap { position: absolute; right: 30px; top: 66px; font-size: 22px; }
+.lg-app { display: grid; gap: 6px; padding: 10px; background: #f4f8fd; height: 100%; align-content: start; }
+.lg-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 10px; background: #fff; }
+.lg-row i { display: grid; place-items: center; width: 22px; height: 22px; border: 2px dashed #b9c6d8; border-radius: 50%; font-style: normal; font-size: 12px; color: transparent; }
+.lg-row i.is-done { border: 0; background: var(--auto); color: #fff; }
+.lg-row i.is-pop { border: 0; background: #2f80d8; color: #fff; }
+.lg-toast { justify-self: center; margin-top: 6px; padding: 6px 10px; border-radius: 999px; background: #1b2540; color: #fff; font-size: 11px; }
+.lg-card { justify-self: start; width: 88%; overflow: hidden; border-radius: 14px; background: #fff; }
+.lg-card-head { padding: 6px 10px; background: #2f80d8; color: #fff; font-weight: 700; }
+.lg-card-body { padding: 8px 10px; }
+.lg-card-body b { display: block; font-size: 14px; }
+.lg-card-btn { padding: 7px; border-top: 1px solid #e3e8f1; color: #2f80d8; font-weight: 700; text-align: center; }
+
+/* 記録の置き場所の注意（ブラウザごと・端末ごとに別々） */
+.where-note { margin: 8px 0 0; padding: 8px 16px; border-radius: 8px; background: var(--ls-surface-sub); color: var(--ls-subtext); font-size: 13px; line-height: 1.55; }
+.where-note b { color: var(--ls-text); }
+
+/* ○の色の見本 */
+.dot-legend { margin: 8px 0 0; color: var(--ls-subtext); font-size: 12px; line-height: 1.7; }
+.dot-legend .lg-own { color: var(--ls-accent); }
+.dot-legend .lg-auto { color: var(--auto); }
+.line-guide-close { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--ls-subtext); font-size: 13px; font-weight: 700; cursor: pointer; }
+
+/* LINE 版で、くらぶボットにまだ送っていない○があるときの1行（小さく） */
+.send-wait { margin: 8px 0 0; color: var(--ls-text); font-size: 12px; font-weight: 700; line-height: 1.6; }
+
+/* LINE 版でログインしていないとき：見出しの右のアイコンの下に「この端末に保存中」（見出しの高さは変えない） */
+.ls-brand { position: relative; }
+.local-chip { position: absolute; top: 100%; right: -4px; z-index: 1; margin-top: -4px; padding: 0 8px; border-radius: 999px; background: var(--ls-surface-sub); color: var(--ls-subtext); font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; pointer-events: none; }
+
+/* 前の日の長押し：押しつづけると丸が満ちていく（--hold の長さで）。
+   一覧の丸は、上に曜日の字があるので、ボタンではなく丸（i）のまん中から広げる */
+.dot, .cell { position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.dot i { position: relative; }
+.dot.is-holding i::after, .cell.is-holding::after { content: ""; position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: color-mix(in srgb, var(--ls-accent) 35%, transparent); transform: scale(0.2); animation: hold-fill var(--hold, 800ms) linear forwards; pointer-events: none; }
+@keyframes hold-fill { to { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .dot.is-holding i::after, .cell.is-holding::after { animation: none; transform: scale(1); } }
+
+/* 日本語の折り返し：行頭に「。」「ー」などが来ないように（line-break: strict）
+ * - text-wrap: pretty は Safari で段落ぜんぶを早めに折り、右に余白ができるので使わない
+ * - 文節で折る（word-break: auto-phrase）も右に大きな余白ができるので、説明の文には使わない */
+p, li, figcaption, small, .ls-hint, .ls-empty, .ls-tip li { line-break: strict; }
+/* 切れると読みにくいひとかたまり（色の見本など）は、まとめて次の行へ */
+.nobr { display: inline-block; }
+
+/* 札（しょくじ連動 ›・ボット連動）は1行に並べる */
+.habit-tags { display: flex; flex-wrap: wrap; grid-column: 2 / 4; gap: 4px; align-items: center; min-width: 0; }
+.habit-top:has(.habit-tags) { row-gap: 4px; }
+.habit-top:has(.habit-tags) .habit-emoji { grid-row: span 2; }
+/* いまの習慣：つないだツール・送る文は、名前の下の短い1行に */
+.manage .name .manage-sub { display: block; margin-top: 4px; overflow: hidden; color: var(--ls-subtext); font-size: 12px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+
+/* きょうの○の並べ方・しぼりこみ */
+.today-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.today-filter { gap: 4px; }
+/* えらんでいるものは、色ではなく濃さで（濃い字の色で塗る） */
+.today-filter .ls-chip[aria-pressed="true"] { border-color: var(--ls-text); background: var(--ls-text); color: var(--ls-surface); }
+.today-sort select { background-position: calc(100% - 12px) 50%; min-height: 40px; padding: 4px 32px 4px 16px; border: 1.5px solid var(--ls-line); border-radius: 999px; background-color: var(--ls-surface); color: inherit; font-size: 16px; font-weight: 700; }
+.line-merit { display: grid; gap: 4px; margin: 0 0 8px; padding-left: 0; list-style: none; }
+
+/* 記録ボットのいまの設定（見るだけ） */
+.status-box { display: grid; gap: 8px; margin-bottom: 8px; }
+.status-list { display: grid; gap: 8px; }
+.status-sec { padding: 8px 16px; border: 1.5px solid var(--ls-line); border-radius: 8px; }
+.status-sec b { display: block; margin-bottom: 4px; font-size: 14px; }
+.status-sec p { margin: 0; color: var(--ls-subtext); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+
+/* キーボードで動かしているときの枠（Q キットの部品と同じ。指やマウスで押したときは出ない。入力欄は欄の色で見える） */
+:where(button, a[href], summary, [tabindex]):focus-visible { outline: 2px solid var(--ls-text); outline-offset: 2px; }
+
+/* 設定の「控えを書き出す」「控えを読みこむ」：せまい幅でボタンの字が2行にならないよう、たてに並べる */
+#settings .form-actions { grid-auto-flow: row; }

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja" data-ls-dark="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>つづく｜毎日の○で、習慣をつづける</title>
+<meta name="description" content="つづく（TuZuQ）。できた日に丸を押すだけの習慣カレンダー。何日つづいたか・ひと月のチェックがひと目でわかります。登録なしで、すぐ使えます。家族や友だちにカードで送れます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="つづく（TuZuQ）">
+<meta property="og:title" content="つづく｜毎日の○で、習慣をつづける">
+<meta property="og:description" content="できた日に丸を押すだけの習慣カレンダー。登録なしで、すぐ使えます。家族や友だちにカードで送れます。">
+<meta property="og:url" content="https://katsuan.github.io/tuzuq/">
+<meta property="og:image" content="https://katsuan.github.io/tuzuq/ogp.png?v=6">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="つづく（TuZuQ）：毎日の○で、習慣をつづける">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#eef5fd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16151a" media="(prefers-color-scheme: dark)">
+<!-- 確認がすむまで、検索に出さない（公開するときに外す） -->
+<!-- アイコン・ロゴ・OGP は tools/icon.py で作る -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<!-- Q キット（おくるんの共通部品）。色と字は style.css の :root で、つづくの色に -->
+<link rel="stylesheet" href="https://katsuan.github.io/oqrn/shared/ui.css?v=20261117232934">
+<link rel="stylesheet" href="style.css?v=202612102115">
+</head>
+<body>
+<main class="ls-page ls-stack">
+  <header class="ls-brand">
+    <h1 class="ls-brand-name"><img class="ls-brand-icon" src="icon.svg" alt="" width="30" height="30">つづく</h1>
+    <img class="ls-brand-logo" src="logo.svg" alt="TZQ（つづく）" width="58" height="28">
+    <!-- LINE 版でログインしていないとき：右のアイコン（Q キットの line-me.js）の下に出す -->
+    <span id="localChip" class="local-chip" hidden>📱 この端末に保存中</span>
+  </header>
+  <p class="ls-brand-copy">きょうのできたが、あしたにつづく</p>
+  <p class="ls-hint lead" id="lead">できた日に丸を押すだけの、習慣カレンダー。</p>
+
+  <!-- きょうの○：習慣ごとに、きょうの○と、この1週間の○（押すとつけ外し） -->
+  <section class="ls-panel" aria-labelledby="todayTitle">
+    <div class="today-head">
+      <h2 id="todayTitle" class="ls-panel-title">✅ <span id="todayHeading">きょうの○</span></h2>
+      <span id="progress" class="progress"></span>
+    </div>
+    <!-- 並べ方・しぼりこみ（習慣が2つ以上のとき） -->
+    <div id="todayTools" class="today-tools" hidden></div>
+    <div id="habitList" class="habit-list"></div>
+    <!-- ○の色の見本（自動の○がないときは、青だけ） -->
+    <p id="dotLegend" class="dot-legend" hidden><span class="nobr"><span class="lg-own">●</span> 自分でチェックした日</span><span id="legendAuto">　<span class="nobr"><span class="lg-auto">●</span> くらぶボット・ほかのツールで記録した日</span><span class="nobr">（外せない）</span></span></p>
+    <!-- LINE の中で開いたときだけ：記録の置き場所（ブラウザとは別）。一覧のじゃまをしないよう下に -->
+    <p class="where-note" id="whereNote" hidden></p>
+    <!-- LINE 版で、くらぶボットにまだ送っていない○があるときだけ -->
+    <p class="send-wait" id="sendWait" role="status" hidden></p>
+    <!-- くらぶボットにつないでいる人が、LINE の中の LIFF ではない形（アプリ内のブラウザ）で開いたとき -->
+    <p class="where-note" id="reopenInLiff" hidden>💬 チェックをくらぶボットに届けるには、<a href="https://liff.line.me/2012187502-o87l8Esu">LINE 版で開きなおす ›</a></p>
+    <div id="sendArea" class="send-area" hidden>
+      <a id="sendBtn" class="ls-button is-block line is-oqrn" href="#">カードでおくるん</a>
+    </div>
+  </section>
+
+  <!-- LINE で使う（最初だけ・閉じられる）：LINE で開く案内と、4コマの使い方（LINE の画面に似せた絵。明るいまま）。きょうの○の下に置き、毎日の操作のじゃまをしない -->
+  <section class="ls-panel" id="lineGuidePanel" aria-labelledby="lineGuideTitle">
+    <div class="today-head">
+      <h2 id="lineGuideTitle" class="ls-panel-title">📱 LINE 版で使う</h2>
+      <button class="line-guide-close" type="button" data-close-line-guide aria-label="使い方の案内を閉じる"><span class="ls-icon" data-icon="close" aria-hidden="true"></span>閉じる</button>
+    </div>
+    <!-- 「LINEで開く」は、おくるん（Q キット）の共通の案内（LineShareLiff.outsideHelp） -->
+    <div id="lineOutside"></div>
+    <!-- LINE で開く良さ（いつも出す。短く） -->
+    <ul class="ls-hint line-merit">
+      <li>💾 自分のくらぶボット（GAS）とつなぐと、チェックが自分の Google シートにも残ります。ブラウザだけの記録は、履歴を消したり機種を変えたりすると消えることがあります</li>
+      <li>🔔 決めた時間に、まだの習慣を知らせます</li>
+    </ul>
+    <p class="ls-hint">横にめくると、4コマで使い方がわかります（閉じても「🔗 くらぶボットとつなぐ」からまた見られます）。</p>
+    <div class="line-guide" role="list" aria-label="4コマの使い方">
+      <figure class="lg-panel" role="listitem">
+        <div class="lg-phone" aria-hidden="true">
+          <div class="lg-top">‹ 自分のトーク</div>
+          <div class="lg-talk">
+            <div class="lg-msg is-me">✅ つづく<br><u>liff.line.me/…</u></div>
+            <div class="lg-tap">👆</div>
+          </div>
+        </div>
+        <figcaption><b>1. リンクを押して開く</b>自分あてのトークにリンクを貼っておくと、押すだけで開けます。ブラウザ版とは別の記録なので、いまの記録は「⚙️ 設定」の記録の控えでうつせます</figcaption>
+      </figure>
+      <figure class="lg-panel" role="listitem">
+        <div class="lg-phone" aria-hidden="true">
+          <div class="lg-top">つづく</div>
+          <div class="lg-app">
+            <div class="lg-row"><span>💪 筋トレ</span><i class="is-done">✓</i></div>
+            <div class="lg-row"><span>📖 読書</span><i class="is-pop">✓</i></div>
+            <div class="lg-row"><span>💧 水を2L</span><i></i></div>
+            <div class="lg-toast">💬 くらぶボットに入れました</div>
+          </div>
+        </div>
+        <figcaption><b>2. 丸を押してチェック</b>できた習慣の丸を押すだけ。くらぶボットとつないでいれば、そちらにも入ります（GitHub の草にも）</figcaption>
+      </figure>
+      <figure class="lg-panel" role="listitem">
+        <div class="lg-phone" aria-hidden="true">
+          <div class="lg-top">‹ 家族</div>
+          <div class="lg-talk">
+            <div class="lg-card">
+              <div class="lg-card-head">✅ きょうの○</div>
+              <div class="lg-card-body"><b>2 / 3 できた</b>○ 💪 筋トレ（🔥5日）<br>○ 📖 読書<br>・ 💧 水を2L</div>
+              <div class="lg-card-btn">✅ つづくでチェックする</div>
+            </div>
+          </div>
+        </div>
+        <figcaption><b>3. カードでおくるん</b>「カードでおくるん」で、家族や友だちに、きょうできたことを送れます</figcaption>
+      </figure>
+      <figure class="lg-panel" role="listitem">
+        <div class="lg-phone" aria-hidden="true">
+          <div class="lg-top">‹ くらぶボット</div>
+          <div class="lg-talk">
+            <div class="lg-msg">🎉 きょうの習慣、ぜんぶできました 🌿<br><br>✅ # 💪workout（🔥5日）<br>✅ # 読書<br><br>今週：○○・○○</div>
+          </div>
+        </div>
+        <figcaption><b>4. 決めた時間にまとめが届く</b>自分のくらぶボットがある人は、決めた時間（はじめは20時）に、きょうと今週のまとめが届きます（「# 通知」で時間を変えられます）</figcaption>
+      </figure>
+    </div>
+    <p id="openInLineNote" class="ls-hint small">パソコンで見ているときは、スマホで同じリンク（https://liff.line.me/2012187502-o87l8Esu）を開いてね。</p>
+  </section>
+
+  <div class="ls-folds">
+    <!-- 習慣をふやす・直す -->
+    <details class="ls-fold" id="editFold">
+      <summary><span class="ls-fold-icon" aria-hidden="true">➕</span><span id="editSummary">習慣をふやす・直す</span></summary>
+      <div class="ls-fold-body">
+        <p class="sub-title" id="formHeading" hidden>➕ 習慣をふやす</p>
+        <!-- 入力枠の中の左にしるし [✅ 名前]（Q キットの ls-pickfield。ろくが・さくせん盤と同じ形）。しるしを押したとき・名前を入れているあいだは、
+             下に選べる絵文字（6列×3段）とカスタム（しっぽがしるしを指す） -->
+        <div class="ls-field">
+          <span class="ls-label" id="nameLabel">なにをつづける？</span>
+          <div id="nameField" class="ls-pickfield">
+            <button id="emojiBtn" class="ls-pickfield-btn" type="button" aria-controls="emojiPicker"><span id="emojiNow">✅</span></button>
+            <input id="name" maxlength="24" placeholder="例：水を2L飲む" autocomplete="off" enterkeyhint="done" aria-labelledby="nameLabel">
+          </div>
+          <div id="emojiPicker" class="ls-picker" role="radiogroup" aria-label="しるし" style="--cols: 6" hidden>
+            <div id="emojis" class="emoji-items"></div>
+            <input id="emojiCustom" class="ls-picker-custom emoji-custom" maxlength="16" placeholder="✏️ カスタム（好きな絵文字を1つ）" autocomplete="off" enterkeyhint="done" aria-label="カスタムのしるし（好きな絵文字を1つ）">
+          </div>
+        </div>
+        <p id="nameError" class="ls-hint is-error" role="alert" hidden>つづけたいことを入れてね</p>
+        <div id="ideas" class="ls-chips" aria-label="よくある習慣"></div>
+        <label class="ls-field">
+          <span class="ls-label">ほかの Q ツールとつなぐ（記録した日に自動でチェック）</span>
+          <select id="link" class="ls-input">
+            <option value="">つながない（自分でチェックする）</option>
+          </select>
+        </label>
+        <label class="ls-field" id="lineTextField" hidden>
+          <span class="ls-label">くらぶボットに送る文（例：# workout）</span>
+          <input id="lineText" class="ls-input" maxlength="60" placeholder="例：# workout" autocomplete="off">
+        </label>
+        <div class="form-actions">
+          <button id="saveBtn" class="ls-button is-primary is-block" type="button"><span class="ls-icon" data-icon="add" aria-hidden="true"></span>ふやす</button>
+          <button id="cancelEdit" class="ls-button is-block" type="button" hidden>やめる</button>
+        </div>
+        <div id="manageList" class="manage-list"></div>
+      </div>
+    </details>
+
+    <!-- カレンダー：習慣ごとのひと月の○ -->
+    <details class="ls-fold" id="calFold">
+      <summary><span class="ls-fold-icon" aria-hidden="true">📅</span>カレンダー・ふりかえり</summary>
+      <div class="ls-fold-body">
+        <div id="calHabits" class="ls-chips" aria-label="習慣をえらぶ"></div>
+        <div class="cal-nav">
+          <button id="prevMonth" class="ls-icon-button" type="button" aria-label="前の月"><span class="ls-icon" data-icon="back" aria-hidden="true"></span></button>
+          <b id="monthLabel"></b>
+          <button id="nextMonth" class="ls-icon-button" type="button" aria-label="次の月"><span class="ls-icon" data-icon="next" aria-hidden="true"></span></button>
+        </div>
+        <div id="calWeek" class="cal-week" aria-hidden="true"></div>
+        <div id="calendar" class="calendar"></div>
+        <div id="calStats" class="cal-stats"></div>
+        <p class="ls-hint small">日を押すとチェックをつけ外しできます（前の日は長押しで。「すべて」では、その日のようすが出ます。全部できた日がいちばん濃い色）。オレンジの日は、つないだ記録（🍚 しょくじ＝食事の記録・🏋️ キロっく＝筋トレの記録・💬 くらぶボット）で、自動でチェックされた日です。しょくじ・キロっくは、同じ版で開いたときだけ読めます（キロっくは LINE 版）。一度読んだ日は、もとの記録が消えても残ります。</p>
+      </div>
+    </details>
+
+    <!-- カレンダーでお知らせ（毎日くり返す予定。js/remind.js） -->
+    <details class="ls-fold" id="remindFold">
+      <summary><span class="ls-fold-icon" aria-hidden="true">🔔</span>カレンダーでお知らせ</summary>
+      <div class="ls-fold-body">
+        <p class="ls-hint">毎日決まった時刻に、カレンダーが知らせてくれます。予定から、つづくを開いてチェックできます。</p>
+        <label class="ls-field remind-time">
+          <span class="ls-label">お知らせの時刻</span>
+          <input id="remindAt" class="ls-input" type="time" step="300">
+        </label>
+        <div id="remindList" class="manage-list"></div>
+        <button id="remindIcs" class="ls-button is-block" type="button"><span class="ls-icon" data-icon="calendar" aria-hidden="true"></span>まとめてカレンダーに入れる</button>
+        <p class="ls-hint small">iPhone はファイルを開いて「すべてを追加」。1つずつ入れるときは「Google」（毎日くり返す予定として入ります）。止めるときは、カレンダーの予定を消します。</p>
+      </div>
+    </details>
+
+    <!-- くらぶボットとつなぐ（くわしい人向け）：LINE 版で、自分のくらぶボットとつなぐ設定 -->
+    <details class="ls-fold" id="lineFold">
+      <summary><span class="ls-fold-icon" aria-hidden="true">🔗</span>くらぶボットとつなぐ（くわしい人向け）</summary>
+      <div class="ls-fold-body">
+        <p id="lineLogNote" class="ls-hint" hidden>💬 送る文のある習慣は、きょうの丸を押すだけでくらぶボットに入ります（トークに切りかえなくてよい）。ボットで記録した日にも○が出ます（黄色。つづくでは外せません）。習慣を直すと「送る文」を決められます。</p>
+
+        <!-- いまの設定（くらぶボットにつながっているときだけ。トークの「# 設定」と同じ中身。見るだけ） -->
+        <div id="statusBox" class="status-box" hidden>
+          <button id="statusBtn" class="ls-button is-block" type="button"><span class="ls-icon" data-icon="search" aria-hidden="true"></span>くらぶボットのいまの設定を見る</button>
+          <div id="statusList" class="status-list" aria-live="polite"></div>
+          <p id="statusHint" class="ls-hint small" hidden>変えるときは、くらぶボットのトークで「# 設定」と送り、返ってくるカードのボタンから。</p>
+        </div>
+        <button class="ls-button is-block" type="button" data-show-line-guide><span class="ls-icon" data-icon="view" aria-hidden="true"></span>使い方（4コマ）を見る</button>
+        <div class="line-advanced">
+          <div id="gasField" hidden>
+            <label class="ls-field">
+              <span class="ls-label">くらぶボットの URL（チェックを記録する GAS）</span>
+              <input id="gasUrl" class="ls-input" type="url" inputmode="url" maxlength="200" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false">
+            </label>
+            <p id="gasUrlError" class="ls-hint is-error" role="alert" hidden>GAS のウェブアプリの URL（…/exec）を入れてね</p>
+            <p class="ls-hint small">くらぶボットの GAS エディタで <code>showWebhookUrl</code> を実行して出る ② の URL（合言葉なし）です。</p>
+          </div>
+          <p class="ls-hint small"><a href="https://katsuan.github.io/qlove-bot/docs/setup.html" target="_blank" rel="noopener">くらぶボットの作り方</a>（自分の LINE の公式アカウントと、配布用シートのコピー。30分くらい）・<a href="privacy.html" target="_blank" rel="noopener">LINE の情報の使い方</a></p>
+        </div>
+      </div>
+    </details>
+
+    <!-- ⚙️ 設定（Q のツールの決まり：設定はページの下のここに1つ。LINE 版はアイコンのシートの「⚙️ 設定」からも開く。q-oqrn の ux.md A7） -->
+    <details class="ls-fold" id="settings">
+      <summary><span class="ls-fold-icon" aria-hidden="true">⚙️</span>設定 <span class="ls-fold-meta">週のはじまり・記録の控え</span></summary>
+      <div class="ls-fold-body">
+        <p class="sub-title">📅 週のはじまり</p>
+        <div id="weekStart" class="ls-chips" role="radiogroup" aria-label="週のはじまり">
+          <button class="ls-chip is-small" type="button" role="radio" data-week-start="1">月曜</button>
+          <button class="ls-chip is-small" type="button" role="radio" data-week-start="0">日曜</button>
+        </div>
+        <p class="ls-hint small">カレンダーと「今週」の区切り。ほかの Q のツールにもそろいます。</p>
+        <p class="sub-title">🔒 記録の控え</p>
+        <p class="ls-hint">記録はこのブラウザの中だけにあります（LINE 版・ほかのブラウザ・ほかの端末では別々）。機種変更やブラウザのデータを消す前に、控えを書き出しておいてください。</p>
+        <p class="ls-hint small">ほかの端末・ブラウザにうつすとき：ここで「控えを書き出す」→ うつす先のつづくで「控えを読みこむ」。</p>
+        <div class="form-actions">
+          <button id="exportBtn" class="ls-button is-block" type="button"><span class="ls-icon" data-icon="save" aria-hidden="true"></span>控えを書き出す</button>
+          <label class="ls-button is-block file-btn"><span class="ls-icon" data-icon="inbox" aria-hidden="true"></span>控えを読みこむ<input id="importFile" type="file" accept="application/json,.json"></label>
+        </div>
+        <button id="resetBtn" class="link danger" type="button">記録をすべて消す</button>
+      </div>
+    </details>
+  </div>
+
+  <p id="status" class="status" role="status"></p>
+
+  <!-- 「📤 つづくを紹介する」（oqrn/shared/tool-share.js。中身は oqrn/data/hub-links.json。一覧に載せるまでは何も出ない） -->
+  <div data-tool-share></div>
+</main>
+
+<script src="https://katsuan.github.io/oqrn/shared/oqrn.js?v=20261117232934"></script>
+<script src="https://katsuan.github.io/oqrn/shared/week-start.js?v=20261117232934"></script>
+<script src="https://katsuan.github.io/oqrn/shared/ui.js?v=20261117232934" defer></script>
+<script src="https://katsuan.github.io/oqrn/shared/liff.js?v=20261117232934" defer></script>
+<!-- ボットとつなぐ共通の部品（Q キット。window.QBotLink）。app.js より前に -->
+<script src="https://katsuan.github.io/oqrn/shared/qlove-bot.js?v=20261117232934" defer></script>
+<script src="https://katsuan.github.io/oqrn/shared/botlink.js?v=20261117232934" defer></script>
+<!-- LINE 版の「わたし」（本人のアイコン・まだ送っていない○の印。Q キット。window.QLineMe） -->
+<script src="https://katsuan.github.io/oqrn/shared/line-me.js?v=20261117232934" defer></script>
+<script type="module" src="app.js?v=202612102115"></script>
+<script src="https://katsuan.github.io/oqrn/shared/tool-share.js?v=20261117232934" data-tool="tuzuq" defer></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});</script>
+</body>
+</html>
